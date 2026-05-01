@@ -54,35 +54,53 @@ npm run build
 npm run package:smoke
 ```
 
+Create an installable tarball:
+
+```bash
+npm pack
+```
+
+Attach Webslides to any slide repository:
+
+```bash
+cd /path/to/slide-repo
+npm install /path/to/webslides-1.0.0.tgz
+npx webslides init --json
+```
+
+`webslides init` creates `WEBSLIDES.md` and `decks/`. AI agents should read
+`WEBSLIDES.md` before editing slides; it contains the repo-local workflow,
+commands, and rules.
+
 Capture, inspection, image export, and video export use Playwright Chromium. For
 local development or a fresh install, run:
 
 ```bash
-npm run playwright:install
+npx playwright install chromium
 ```
 
 ## Quickstart
 
 ```bash
-webslides deck:create pitch-deck --title "Pitch Deck" --json
-webslides slide:create pitch-deck intro --title "Opening" --json
-webslides slide:files pitch-deck intro --json
+npx webslides deck:create pitch-deck --title "Pitch Deck" --json
+npx webslides slide:create pitch-deck intro --title "Opening" --json
+npx webslides slide:files pitch-deck intro --json
 ```
 
 Edit the returned `index.html`, `style.css`, `slide.js`, and asset paths
 directly. Then inspect and revise:
 
 ```bash
-webslides slide:status pitch-deck intro --json
-webslides inspect pitch-deck intro --include screenshot,bounds,alignment,overflow --json
-webslides deck:validate pitch-deck --json
+npx webslides slide:status pitch-deck intro --json
+npx webslides inspect pitch-deck intro --include screenshot,bounds,alignment,overflow --json
+npx webslides deck:validate pitch-deck --json
 ```
 
 Export final artifacts:
 
 ```bash
-webslides export:images pitch-deck --json
-webslides export:verify pitch-deck --json
+npx webslides export:images pitch-deck --json
+npx webslides export:verify pitch-deck --json
 ```
 
 ## Local Review UI
@@ -90,13 +108,14 @@ webslides export:verify pitch-deck --json
 Serve a file-backed deck through the local runtime:
 
 ```bash
-webslides serve sample-showcase
+npx webslides serve sample-showcase
 ```
 
 Open the reported `baseUrl` in a browser. The review UI loads real deck data
 from `/api/review/deck`, renders slide routes from disk, and exposes actions for
 inspection refresh, screenshot refresh, and image/video export. Overlay guides
 are hidden by default and can be toggled when inspection data is available.
+Keep the server running and use the UI refresh action after CLI or file edits.
 
 ## Autonomous Agent Runbook
 

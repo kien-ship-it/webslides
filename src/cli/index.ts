@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { access, mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { Command } from "commander";
 import {
   captureScreenshot,
@@ -19,6 +21,14 @@ program
   .description("AI-first HTML slide maker CLI")
   .option("--root <path>", "workspace root", process.cwd())
   .option("--json", "emit machine-readable JSON output");
+
+program
+  .command("init")
+  .description("Attach Webslides agent instructions to the current repository")
+  .option("--force", "overwrite an existing WEBSLIDES.md")
+  .action(async (options) => {
+    await run(async () => initRepository({ rootDir: rootDir(), force: options.force }));
+  });
 
 program
   .command("deck:create")
@@ -294,4 +304,95 @@ function parseExportKind(value: string): "images" | "videos" {
     return value;
   }
   throw new Error(`Unknown export artifact kind '${value}'.`);
+}
+
+async function initRepository(options: { rootDir: string; force?: boolean }) {
+  const guidePath = path.join(options.rootDir, "WEBSLIDES.md");
+  const decksPath = path.join(options.rootDir, "decks");
+
+  await mkdir(decksPath, { recursive: true });
+  if (!options.force && (await exists(guidePath))) {
+    return {
+      guidePath,
+      decksPath,
+      created: false,
+      message: "WEBSLIDES.md already exists. Re-run with --force to overwrite it.",
+    };
+  }
+
+  await writeFile(guidePath, `${agentGuide()}\n`);
+  return {
+    guidePath,
+    decksPath,
+    created: true,
+    message: "Webslides agent guide created. AI agents should read WEBSLIDES.md before editing slides.",
+  };
+}
+
+async function exists(candidate: string): Promise<boolean> {
+  try {
+    await access(candidate);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function agentGuide(): string {
+  return `# Webslides Agent Guide
+
+This repository uses Webslides for AI-first HTML slide decks.
+
+## Source Of Truth
+
+- Deck manifests live at \`decks/<deck-id>/deck.json\`.
+- Slides live in \`decks/<deck-id>/slides/<slide-id>/\`.
+- Each slide is editable browser source: \`index.html\`, \`style.css\`, \`slide.js\`, and optional assets.
+- The default slide size is \`1920x1080\`.
+
+## Required Agent Loop
+
+Always use the CLI with \`--json\` for machine-readable output.
+
+1. Discover decks:
+   \`\`\`bash
+   webslides deck:list --json
+   \`\`\`
+
+2. Create or inspect slides:
+   \`\`\`bash
+   webslides slide:create <deck-id> <slide-id> --title "Slide Title" --json
+   webslides slide:files <deck-id> <slide-id> --json
+   webslides slide:status <deck-id> <slide-id> --json
+   \`\`\`
+
+3. Edit only the returned slide files.
+
+4. Inspect and revise:
+   \`\`\`bash
+   webslides inspect <deck-id> <slide-id> --include screenshot,bounds,alignment,overflow --json
+   \`\`\`
+
+5. Validate and export:
+   \`\`\`bash
+   webslides deck:validate <deck-id> --json
+   webslides export:images <deck-id> --json
+   webslides export:verify <deck-id> --json
+   \`\`\`
+
+6. For human review, run:
+   \`\`\`bash
+   webslides serve <deck-id>
+   \`\`\`
+
+Open the reported \`baseUrl\`. Keep the server running; press the UI refresh button after slide/deck changes.
+
+## Rules
+
+- Do not manually edit \`deck.json\` unless fixing a manifest problem.
+- Prefer creating slides with \`webslides slide:create\`.
+- Keep important elements annotated with \`data-slide-layer\` and \`data-align-key\` for inspection.
+- Treat exported PNGs in \`decks/<deck-id>/exports/images/\` as generated artifacts.
+- If browser commands fail, install Chromium with \`npx playwright install chromium\`.
+`;
 }

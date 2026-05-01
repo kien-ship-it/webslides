@@ -23,6 +23,14 @@
       "hasVideo": true,
       "createdAt": "2026-05-01T00:00:00.000Z",
       "updatedAt": "2026-05-01T00:00:00.000Z"
+    },
+    {
+      "id": "kien-cs-student",
+      "title": "Kien, CS Student",
+      "route": "/slides/kien-cs-student/",
+      "folder": "slides/kien-cs-student",
+      "createdAt": "2026-05-01T06:45:33.295Z",
+      "updatedAt": "2026-05-01T06:45:33.295Z"
     }
   ],
   "export": {
@@ -32,5 +40,5 @@
     "videoDurationMs": 3000
   },
   "createdAt": "2026-05-01T00:00:00.000Z",
-  "updatedAt": "2026-05-01T00:00:00.000Z"
+  "updatedAt": "2026-05-01T06:45:33.297Z"
 }

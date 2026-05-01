@@ -20,6 +20,7 @@ try {
   execFileSync("npm", ["init", "-y"], { cwd: projectDir, stdio: "ignore" });
   execFileSync("npm", ["install", tarball], { cwd: projectDir, stdio: "inherit" });
   execFileSync("npx", ["webslides", "--help"], { cwd: projectDir, stdio: "inherit" });
+  execFileSync("npx", ["webslides", "init", "--json"], { cwd: projectDir, stdio: "inherit" });
   execFileSync("npx", ["webslides", "deck:create", "smoke-deck", "--json"], { cwd: projectDir, stdio: "inherit" });
   execFileSync("npx", ["webslides", "slide:create", "smoke-deck", "intro", "--json"], {
     cwd: projectDir,

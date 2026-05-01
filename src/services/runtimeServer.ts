@@ -22,7 +22,7 @@ export async function startRuntimeServer(options: {
   rootDir?: string;
   port?: number;
 }): Promise<RuntimeServer> {
-  const deck = await readDeckManifest(options.deckId, options.rootDir);
+  const initialDeck = await readDeckManifest(options.deckId, options.rootDir);
   const server = http.createServer(async (request, response) => {
     try {
       if (!request.url) {
@@ -32,6 +32,7 @@ export async function startRuntimeServer(options: {
       }
 
       const url = new URL(request.url, "http://127.0.0.1");
+      const deck = await readDeckManifest(options.deckId, options.rootDir);
 
       if (url.pathname === "/api/deck" || url.pathname === "/deck.json") {
         sendJson(response, deck);
@@ -156,10 +157,10 @@ export async function startRuntimeServer(options: {
   const baseUrl = `http://127.0.0.1:${address.port}`;
 
   return {
-    deck,
+    deck: initialDeck,
     baseUrl,
-    routes: deck.slides.map((slide) => ({
-      deckId: deck.id,
+    routes: initialDeck.slides.map((slide) => ({
+      deckId: initialDeck.id,
       slideId: slide.id,
       url: `${baseUrl}/slides/${slide.id}/`,
     })),

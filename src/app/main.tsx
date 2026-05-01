@@ -26,13 +26,14 @@ type OverlayBox = {
 };
 
 function App() {
-  const [viewMode, setViewMode] = useState<ViewMode>("gallery");
+  const [viewMode, setViewMode] = useState<ViewMode>("focus");
   const [review, setReview] = useState<ReviewPayload | null>(null);
   const [selectedSlideId, setSelectedSlideId] = useState<string | null>(null);
   const [showOverlays, setShowOverlays] = useState(false);
   const [inspectionBySlide, setInspectionBySlide] = useState<Record<string, InspectResult>>({});
   const [statusMessage, setStatusMessage] = useState("Loading local deck runtime...");
   const [isBusy, setIsBusy] = useState(false);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   useEffect(() => {
     refreshReviewData().catch((error: unknown) => setStatusMessage(errorMessage(error)));
@@ -42,6 +43,7 @@ function App() {
     const payload = await fetchJson<ReviewPayload>("/api/review/deck");
     setReview(payload);
     setSelectedSlideId((current) => current ?? payload.slides[0]?.id ?? null);
+    setRefreshToken((current) => current + 1);
     setStatusMessage(`Loaded ${payload.deck.title} from local runtime data.`);
   }
 
@@ -95,14 +97,11 @@ function App() {
   if (!review || !selectedSlide) {
     return (
       <main className="app-shell">
-        <section className="hero-panel">
+        <section className="review-header">
           <div>
             <p className="mono-label">Webslides Review</p>
-            <h1>Waiting for a local deck runtime.</h1>
-          </div>
-          <div className="agent-card">
-            <span>Runtime status</span>
-            <code>{statusMessage}</code>
+            <h1>Loading deck</h1>
+            <p className="runtime-status">{statusMessage}</p>
           </div>
         </section>
       </main>
@@ -111,53 +110,56 @@ function App() {
 
   return (
     <main className="app-shell">
-      <section className="hero-panel">
-        <div>
+      <header className="review-header" aria-label="Review controls">
+        <div className="deck-summary">
           <p className="mono-label">Webslides Review</p>
-          <h1>Inspect slide decks as browser-native compositions.</h1>
+          <h1>{review.deck.title}</h1>
+          <span>{review.slides.length} slides / {review.deck.dimensions.width}x{review.deck.dimensions.height}</span>
         </div>
-        <div className="agent-card">
-          <span>Agent loop</span>
-          <code>webslides inspect {review.deck.id} {selectedSlide.id} --include screenshot,bounds,alignment,overflow --json</code>
-        </div>
-      </section>
-
-      <section className="toolbar" aria-label="Review controls">
-        <div>
-          <p className="toolbar-label">Deck</p>
-          <strong>{review.deck.title}</strong>
-          <span>{review.deck.dimensions.width}x{review.deck.dimensions.height}</span>
-          <p className="runtime-status">{statusMessage}</p>
-        </div>
-        <div className="button-row">
-          {(["gallery", "scroll", "focus"] as const).map((mode) => (
+        <div className="view-switcher" aria-label="View mode">
+          {(["focus", "scroll", "gallery"] as const).map((mode) => (
             <button
               key={mode}
-              className={viewMode === mode ? "button-primary" : "button-outline"}
+              className={viewMode === mode ? "view-button view-button-active" : "view-button"}
               onClick={() => setViewMode(mode)}
+              aria-pressed={viewMode === mode}
             >
+              <Icon name={mode} />
               {mode}
             </button>
           ))}
+        </div>
+        <div className="header-actions">
           <button
-            className={showOverlays ? "button-primary" : "button-outline"}
+            className={showOverlays ? "icon-button icon-button-active" : "icon-button"}
             onClick={() => setShowOverlays((current) => !current)}
             aria-pressed={showOverlays}
+            aria-label={showOverlays ? "Hide guides" : "Show guides"}
+            title={showOverlays ? "Hide guides" : "Show guides"}
           >
-            {showOverlays ? "hide guides" : "show guides"}
-          </button>
-          <button className="button-outline" disabled={isBusy} onClick={() => void refreshReviewData()}>
-            refresh deck
+            <Icon name="guides" />
           </button>
           <button
-            className="button-outline"
+            className="icon-button"
+            disabled={isBusy}
+            onClick={() => void refreshReviewData()}
+            aria-label="Refresh deck"
+            title="Refresh deck"
+          >
+            <Icon name="refresh" />
+          </button>
+          <button
+            className="icon-button"
             disabled={isBusy}
             onClick={() => void runAction("Exporting images", () => fetchJson("/api/review/export/images"))}
+            aria-label="Export images"
+            title="Export images"
           >
-            export images
+            <Icon name="download" />
           </button>
         </div>
-      </section>
+      </header>
+      <p className="runtime-status review-status">{statusMessage}</p>
 
       {viewMode === "gallery" && (
         <section className="gallery-grid" aria-label="Slide gallery">
@@ -174,6 +176,7 @@ function App() {
                 slide={slide}
                 dimensions={review.deck.dimensions}
                 inspection={inspectionBySlide[slide.id]}
+                refreshToken={refreshToken}
                 showOverlay={showOverlays}
               />
               <div className="slide-card-body">
@@ -194,6 +197,7 @@ function App() {
                 slide={slide}
                 dimensions={review.deck.dimensions}
                 inspection={inspectionBySlide[slide.id]}
+                refreshToken={refreshToken}
                 showOverlay={showOverlays}
               />
               <div>
@@ -220,18 +224,22 @@ function App() {
                 </div>
                 <div className="button-row">
                   <button
-                    className="button-outline"
+                    className="icon-button"
                     disabled={selectedSlideIndex === 0}
                     onClick={() => selectRelativeSlide(-1)}
+                    aria-label="Previous slide"
+                    title="Previous slide"
                   >
-                    previous
+                    <Icon name="previous" />
                   </button>
                   <button
-                    className="button-outline"
+                    className="icon-button"
                     disabled={selectedSlideIndex === review.slides.length - 1}
                     onClick={() => selectRelativeSlide(1)}
+                    aria-label="Next slide"
+                    title="Next slide"
                   >
-                    next
+                    <Icon name="next" />
                   </button>
                 </div>
               </div>
@@ -239,18 +247,17 @@ function App() {
                 slide={selectedSlide}
                 dimensions={review.deck.dimensions}
                 inspection={inspectionBySlide[selectedSlide.id]}
+                refreshToken={refreshToken}
                 showOverlay={showOverlays}
               />
             </div>
             <aside className="inspector-panel">
-              <p className="mono-label">Focused Slide</p>
-              <h2>{selectedSlide.title}</h2>
-              <p>{selectedSlide.status.warnings[0] ?? "This slide is loaded from the local file-backed runtime."}</p>
-              <p className="overlay-note">
-                Guides are inspection overlays. Blue boxes show detected DOM element bounds; red and blue
-                rules show slide rulers, margins, and centerlines. They are not placement suggestions.
-              </p>
-              <dl>
+              <div className="inspector-heading">
+                <p className="mono-label">Focused Slide</p>
+                <h2>{selectedSlide.title}</h2>
+                <span>{selectedSlide.status.warnings[0] ?? "Ready"}</span>
+              </div>
+              <dl className="metric-list">
                 <div>
                   <dt>Elements</dt>
                   <dd>{inspectionBySlide[selectedSlide.id]?.elements?.length ?? 0}</dd>
@@ -264,38 +271,47 @@ function App() {
                   <dd>{inspectionBySlide[selectedSlide.id]?.alignmentWarnings?.length ?? 0}</dd>
                 </div>
               </dl>
-              <div className="button-row inspector-actions">
+              <div className="inspector-actions">
                 <button
-                  className="button-primary"
+                  className="action-tile"
                   disabled={isBusy}
                   onClick={() => void refreshInspection(selectedSlide.id)}
+                  title="Refresh inspection"
                 >
-                  refresh inspection
+                  <Icon name="inspect" />
+                  <span>Inspect</span>
                 </button>
                 <button
-                  className="button-outline"
+                  className="action-tile"
                   disabled={isBusy}
                   onClick={() =>
                     void runAction("Refreshing screenshot", () =>
                       fetchJson(`/api/review/slides/${encodeURIComponent(selectedSlide.id)}/screenshot`),
                     )
                   }
+                  title="Refresh screenshot"
                 >
-                  refresh screenshot
+                  <Icon name="capture" />
+                  <span>Shot</span>
                 </button>
                 <button
-                  className="button-outline"
+                  className="action-tile"
                   disabled={isBusy}
                   onClick={() => void runAction("Exporting videos", () => fetchJson("/api/review/export/videos"))}
+                  title="Export videos"
                 >
-                  export videos
+                  <Icon name="video" />
+                  <span>Video</span>
                 </button>
               </div>
-              <div className="command-list">
-                <code>webslides slide:status {review.deck.id} {selectedSlide.id} --json</code>
-                <code>webslides inspect {review.deck.id} {selectedSlide.id} --include screenshot,bounds,alignment,overflow --json</code>
-                <code>webslides export:images {review.deck.id} --json</code>
-              </div>
+              <details className="agent-command-details">
+                <summary>Agent commands</summary>
+                <div className="command-list">
+                  <code>webslides slide:status {review.deck.id} {selectedSlide.id} --json</code>
+                  <code>webslides inspect {review.deck.id} {selectedSlide.id} --include screenshot,bounds,alignment,overflow --json</code>
+                  <code>webslides export:images {review.deck.id} --json</code>
+                </div>
+              </details>
             </aside>
           </div>
           <nav className="focus-filmstrip" aria-label="Slide stream">
@@ -310,6 +326,7 @@ function App() {
                   slide={slide}
                   dimensions={review.deck.dimensions}
                   inspection={inspectionBySlide[slide.id]}
+                  refreshToken={refreshToken}
                   showOverlay={false}
                 />
                 <span>{String(index + 1).padStart(2, "0")}</span>
@@ -327,11 +344,13 @@ function SlidePreview({
   slide,
   dimensions,
   inspection,
+  refreshToken,
   showOverlay = false,
 }: {
   slide: ReviewSlide;
   dimensions: DeckManifest["dimensions"];
   inspection?: InspectResult;
+  refreshToken: number;
   showOverlay?: boolean;
 }) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -351,7 +370,7 @@ function SlidePreview({
             } as React.CSSProperties
           }
         >
-          <iframe title={slide.title} src={slide.routeUrl} />
+          <iframe title={slide.title} src={`${slide.routeUrl}?review=${refreshToken}`} />
           {showOverlay && <AlignmentOverlay boxes={overlayBoxes} />}
         </div>
       </div>
@@ -420,6 +439,98 @@ function AlignmentOverlay({ boxes }: { boxes: OverlayBox[] }) {
         />
       ))}
     </div>
+  );
+}
+
+function Icon({
+  name,
+}: {
+  name:
+    | "capture"
+    | "download"
+    | "focus"
+    | "gallery"
+    | "guides"
+    | "inspect"
+    | "next"
+    | "previous"
+    | "refresh"
+    | "scroll"
+    | "video";
+}) {
+  const paths: Record<typeof name, React.ReactNode> = {
+    capture: (
+      <>
+        <rect x="4" y="7" width="16" height="11" rx="2" />
+        <path d="M8 7l1.5-2h5L16 7" />
+        <circle cx="12" cy="12.5" r="2.5" />
+      </>
+    ),
+    download: (
+      <>
+        <path d="M12 4v10" />
+        <path d="M8 10l4 4 4-4" />
+        <path d="M5 19h14" />
+      </>
+    ),
+    focus: (
+      <>
+        <rect x="5" y="5" width="14" height="14" rx="2" />
+        <path d="M9 12h6" />
+      </>
+    ),
+    gallery: (
+      <>
+        <rect x="4" y="4" width="7" height="7" rx="1" />
+        <rect x="13" y="4" width="7" height="7" rx="1" />
+        <rect x="4" y="13" width="7" height="7" rx="1" />
+        <rect x="13" y="13" width="7" height="7" rx="1" />
+      </>
+    ),
+    guides: (
+      <>
+        <path d="M12 3v18" />
+        <path d="M3 12h18" />
+        <rect x="6" y="6" width="12" height="12" rx="1" />
+      </>
+    ),
+    inspect: (
+      <>
+        <circle cx="11" cy="11" r="6" />
+        <path d="M16 16l4 4" />
+        <path d="M8.5 11h5" />
+      </>
+    ),
+    next: <path d="M9 5l7 7-7 7" />,
+    previous: <path d="M15 5l-7 7 7 7" />,
+    refresh: (
+      <>
+        <path d="M19 8a7 7 0 0 0-12-3l-2 2" />
+        <path d="M5 4v5h5" />
+        <path d="M5 16a7 7 0 0 0 12 3l2-2" />
+        <path d="M19 20v-5h-5" />
+      </>
+    ),
+    scroll: (
+      <>
+        <rect x="6" y="4" width="12" height="16" rx="2" />
+        <path d="M9 8h6" />
+        <path d="M9 12h6" />
+        <path d="M9 16h4" />
+      </>
+    ),
+    video: (
+      <>
+        <rect x="4" y="7" width="12" height="10" rx="2" />
+        <path d="M16 11l4-3v8l-4-3" />
+      </>
+    ),
+  };
+
+  return (
+    <svg className="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      {paths[name]}
+    </svg>
   );
 }
 

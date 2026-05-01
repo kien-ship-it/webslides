@@ -1,0 +1,147 @@
+:root {
+  --slide-width: 1920px;
+  --slide-height: 1080px;
+  --ink: #212121;
+  --primary: #17171c;
+  --deep-green: #003c33;
+  --soft-stone: #eeece7;
+  --dark-navy: #071829;
+  --hairline: #d9d9dd;
+  --muted: #616161;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: var(--slide-width);
+  height: var(--slide-height);
+  margin: 0;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: "Unica77 Cohere Web", Inter, Arial, ui-sans-serif, system-ui;
+}
+
+.slide {
+  position: relative;
+  width: var(--slide-width);
+  height: var(--slide-height);
+  padding: 88px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 560px;
+  gap: 72px;
+  background:
+    linear-gradient(90deg, rgba(237, 252, 233, 0.9), rgba(255, 255, 255, 0) 42%),
+    #ffffff;
+}
+
+.profile {
+  align-self: center;
+}
+
+.eyebrow {
+  margin: 0 0 24px;
+  font-family: CohereMono, Arial, ui-sans-serif, system-ui;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 1040px;
+  margin: 0;
+  font-family: CohereText, "Space Grotesk", Inter, ui-sans-serif, system-ui;
+  font-size: 108px;
+  font-weight: 400;
+  letter-spacing: -2px;
+  line-height: 0.96;
+}
+
+.lede {
+  max-width: 720px;
+  margin: 40px 0 0;
+  font-size: 28px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.focus-list {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 46px;
+}
+
+.focus-list span {
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.terminal-card {
+  position: relative;
+  align-self: stretch;
+  border-radius: 22px;
+  background: var(--primary);
+  color: #ffffff;
+  padding: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 28px;
+  overflow: hidden;
+}
+
+.terminal-card::before {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  top: -120px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #ffad9b, #1863dc 44%, var(--dark-navy) 74%);
+  opacity: 0.86;
+}
+
+.terminal-label {
+  position: relative;
+  margin: 0;
+  color: #93939f;
+  font-family: CohereMono, ui-monospace, monospace;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.terminal-card code {
+  position: relative;
+  border-radius: 8px;
+  padding: 24px;
+  background: var(--deep-green);
+  font-family: CohereMono, ui-monospace, monospace;
+  font-size: 30px;
+  line-height: 1.35;
+}
+
+.stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stats b {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: center;
+}

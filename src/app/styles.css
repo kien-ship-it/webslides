@@ -28,52 +28,15 @@ button:disabled {
 
 .app-shell {
   min-height: 100vh;
-  padding: 36px;
-}
-
-.hero-panel {
-  min-height: 420px;
-  padding: 56px;
-  border-radius: 22px;
-  display: grid;
-  grid-template-columns: 1fr 420px;
-  gap: 48px;
-  align-items: end;
-  background: #003c33;
-  color: #ffffff;
-}
-
-.hero-panel h1 {
-  max-width: 980px;
-  margin: 0;
-  font-family: CohereText, "Space Grotesk", Inter, ui-sans-serif, system-ui;
-  font-size: clamp(54px, 7vw, 96px);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -1.92px;
+  padding: 20px 24px 24px;
 }
 
 .mono-label {
-  margin: 0 0 14px;
+  margin: 0 0 6px;
   font-family: CohereMono, Arial, ui-sans-serif, system-ui;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.agent-card {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  padding: 24px;
-  background: #17171c;
-}
-
-.agent-card span,
-.toolbar-label {
-  display: block;
-  margin-bottom: 10px;
-  color: #93939f;
-  font-size: 12px;
 }
 
 code {
@@ -85,30 +48,36 @@ code {
   line-height: 1.5;
 }
 
-.toolbar {
-  margin: 32px 0;
-  padding: 18px 0;
-  border-top: 1px solid #d9d9dd;
-  border-bottom: 1px solid #d9d9dd;
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
+.review-header {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto minmax(180px, 1fr);
+  gap: 20px;
   align-items: center;
+  padding: 0 0 14px;
+  border-bottom: 1px solid #d9d9dd;
 }
 
-.toolbar strong {
-  margin-right: 14px;
-  font-size: 18px;
+.deck-summary h1,
+.review-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.24px;
 }
 
-.toolbar span {
+.deck-summary span {
   color: #616161;
+  font-size: 13px;
 }
 
 .runtime-status {
-  margin: 8px 0 0;
+  margin: 0;
   color: #616161;
   font-size: 13px;
+}
+
+.review-status {
+  padding: 10px 0 16px;
 }
 
 .button-row {
@@ -136,10 +105,82 @@ code {
   color: #212121;
 }
 
+.view-switcher,
+.header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.view-switcher {
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid #d9d9dd;
+  border-radius: 999px;
+}
+
+.header-actions {
+  justify-content: flex-end;
+}
+
+.view-button,
+.icon-button,
+.action-tile {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #212121;
+  cursor: pointer;
+}
+
+.view-button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.view-button-active {
+  background: #17171c;
+  color: #ffffff;
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  border-color: #d9d9dd;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+}
+
+.icon-button-active,
+.icon-button:hover,
+.view-button:hover,
+.action-tile:hover {
+  border-color: #17171c;
+}
+
+.icon-button-active {
+  background: #17171c;
+  color: #ffffff;
+}
+
+.ui-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 18px;
 }
 
 .slide-card {
@@ -244,14 +285,14 @@ code {
 
 .focus-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+  gap: 18px;
   min-width: 0;
 }
 
 .focus-review {
   display: grid;
-  gap: 24px;
+  gap: 14px;
 }
 
 .focus-stage {
@@ -260,73 +301,140 @@ code {
 }
 
 .focus-stage-header {
-  margin-bottom: 18px;
+  margin-bottom: 10px;
   display: flex;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   align-items: end;
 }
 
 .focus-stage-header h2 {
   margin: 0;
-  font-size: 34px;
+  font-size: 24px;
   font-weight: 400;
-  letter-spacing: -0.34px;
+  letter-spacing: -0.24px;
 }
 
 .inspector-panel {
   align-self: start;
-  padding: 28px;
-  border-radius: 22px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px;
+  border-radius: 14px;
   background: #eeece7;
 }
 
-.inspector-panel dl {
+.inspector-heading {
   display: grid;
-  gap: 8px;
-  margin: 24px 0;
+  gap: 6px;
 }
 
-.inspector-panel dl div {
+.inspector-heading .mono-label {
+  margin-bottom: 2px;
+}
+
+.inspector-heading h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.24px;
+}
+
+.inspector-heading span {
+  color: #616161;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.metric-list {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0;
+}
+
+.metric-list div {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
+  padding: 7px 0;
   border-bottom: 1px solid #d9d9dd;
+  font-size: 13px;
 }
 
-.inspector-panel dt {
+.metric-list dt {
   color: #616161;
 }
 
 .command-list {
   display: grid;
-  gap: 12px;
+  gap: 8px;
 }
 
 .inspector-actions {
-  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.action-tile {
+  min-width: 0;
+  padding: 9px 6px;
+  border-color: #d9d9dd;
+  border-radius: 8px;
+  display: grid;
+  gap: 5px;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.action-tile:first-child {
+  background: #17171c;
+  border-color: #17171c;
+  color: #ffffff;
 }
 
 .command-list code {
   border-radius: 8px;
-  padding: 12px;
+  padding: 10px;
   background: #17171c;
   color: #ffffff;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.agent-command-details {
+  margin-top: 12px;
+  border-top: 1px solid #d9d9dd;
+  padding-top: 10px;
+}
+
+.agent-command-details summary {
+  cursor: pointer;
+  color: #616161;
+  font-family: CohereMono, ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.agent-command-details .command-list {
+  margin-top: 12px;
 }
 
 .focus-filmstrip {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(220px, 280px);
-  gap: 14px;
+  grid-auto-columns: minmax(180px, 220px);
+  gap: 10px;
   overflow-x: auto;
-  padding: 14px 0 6px;
+  padding: 10px 0 4px;
   border-top: 1px solid #d9d9dd;
 }
 
 .filmstrip-card {
   min-width: 0;
-  padding: 8px;
+  padding: 6px;
   border: 1px solid #d9d9dd;
   border-radius: 8px;
   background: #ffffff;
@@ -345,7 +453,7 @@ code {
 
 .filmstrip-card span {
   display: block;
-  margin: 10px 0 4px;
+  margin: 8px 0 3px;
   color: #616161;
   font-family: CohereMono, ui-monospace, monospace;
   font-size: 11px;
@@ -416,13 +524,18 @@ code {
 
 @media (max-width: 900px) {
   .app-shell {
-    padding: 18px;
+    padding: 14px;
   }
 
-  .hero-panel,
+  .review-header,
   .focus-layout,
   .scroll-slide {
     grid-template-columns: 1fr;
+  }
+
+  .view-switcher,
+  .header-actions {
+    justify-content: flex-start;
   }
 
   .focus-stage-header {
