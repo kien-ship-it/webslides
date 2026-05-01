@@ -1,12 +1,14 @@
 import { createReadStream } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
+import type { InspectCategory } from "../types";
 import type { DeckManifest, RuntimeRoute } from "../types";
 import { deckDir, safeId } from "./paths";
 import { readDeckManifest, resolveSlidePath } from "./deckService";
+import { getSlideStatus, validateDeck } from "./workflowService";
 
 export type RuntimeServer = {
   deck: DeckManifest;
@@ -36,15 +38,71 @@ export async function startRuntimeServer(options: {
         return;
       }
 
+      if (url.pathname === "/api/review/deck") {
+        sendJson(response, await reviewDeckPayload(deck, options.rootDir, baseUrlFromRequest(request)));
+        return;
+      }
+
+      if (url.pathname === "/api/review/validate") {
+        sendJson(response, await validateDeck(deck.id, options.rootDir));
+        return;
+      }
+
+      if (url.pathname === "/api/review/export/images") {
+        const { exportDeckImages } = await import("./captureService");
+        sendJson(response, await exportDeckImages({ deckId: deck.id, rootDir: options.rootDir }));
+        return;
+      }
+
+      if (url.pathname === "/api/review/export/videos") {
+        const { exportSlideVideos } = await import("./captureService");
+        sendJson(response, await exportSlideVideos({ deckId: deck.id, rootDir: options.rootDir }));
+        return;
+      }
+
+      const screenshotMatch = /^\/api\/review\/slides\/([^/]+)\/screenshot$/.exec(url.pathname);
+      if (screenshotMatch) {
+        const { captureScreenshot } = await import("./captureService");
+        sendJson(
+          response,
+          await captureScreenshot({
+            deckId: deck.id,
+            slideId: decodeURIComponent(screenshotMatch[1]),
+            rootDir: options.rootDir,
+            thumbnail: true,
+          }),
+        );
+        return;
+      }
+
+      const inspectMatch = /^\/api\/review\/slides\/([^/]+)\/inspect$/.exec(url.pathname);
+      if (inspectMatch) {
+        const { inspectSlide } = await import("./captureService");
+        sendJson(
+          response,
+          await inspectSlide({
+            deckId: deck.id,
+            slideId: decodeURIComponent(inspectMatch[1]),
+            rootDir: options.rootDir,
+            request: {
+              categories: parseInspectCategories(url.searchParams.get("include")),
+              selector: url.searchParams.get("selector") ?? undefined,
+              text: url.searchParams.get("text") ?? undefined,
+            },
+          }),
+        );
+        return;
+      }
+
       if (url.pathname === "/") {
-        sendJson(response, {
-          deckId: deck.id,
-          slides: deck.slides.map((slide) => ({
-            id: slide.id,
-            title: slide.title,
-            route: `/slides/${slide.id}/`,
-          })),
-        });
+        if (await serveReviewAsset("index.html", response)) {
+          return;
+        }
+        sendJson(response, await reviewDeckPayload(deck, options.rootDir, baseUrlFromRequest(request)));
+        return;
+      }
+
+      if (await serveReviewAsset(url.pathname.replace(/^\//, ""), response)) {
         return;
       }
 
@@ -85,8 +143,8 @@ export async function startRuntimeServer(options: {
         response.end("Asset not found");
       }).pipe(response);
     } catch (error) {
-      response.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-      response.end(error instanceof Error ? error.message : "Unknown runtime error");
+      response.writeHead(500, { "content-type": "application/json; charset=utf-8" });
+      response.end(`${JSON.stringify({ error: error instanceof Error ? error.message : "Unknown runtime error" }, null, 2)}\n`);
     }
   });
 
@@ -126,7 +184,22 @@ export function deckRootPath(deckId: string, rootDir?: string): string {
 }
 
 function injectRuntime(html: string, deck: DeckManifest, slideId: string): string {
-  const runtime = `<script>
+  const runtime = `<style>
+html[data-webslides-fit="viewport"] {
+  width: 100vw !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  background: #ffffff;
+}
+html[data-webslides-fit="viewport"] body {
+  position: fixed !important;
+  top: var(--webslides-fit-top, 0px) !important;
+  left: var(--webslides-fit-left, 0px) !important;
+  transform: scale(var(--webslides-fit-scale, 1)) !important;
+  transform-origin: top left !important;
+}
+</style>
+<script>
 window.__webslides = ${JSON.stringify({
     deckId: deck.id,
     slideId,
@@ -134,6 +207,21 @@ window.__webslides = ${JSON.stringify({
   })};
 document.documentElement.style.setProperty("--slide-width", "${deck.dimensions.width}px");
 document.documentElement.style.setProperty("--slide-height", "${deck.dimensions.height}px");
+(function fitSlideForHumanViewport() {
+  var width = ${deck.dimensions.width};
+  var height = ${deck.dimensions.height};
+  function updateFit() {
+    var scale = Math.min(window.innerWidth / width, window.innerHeight / height, 1);
+    var left = Math.max((window.innerWidth - width * scale) / 2, 0);
+    var top = Math.max((window.innerHeight - height * scale) / 2, 0);
+    document.documentElement.dataset.webslidesFit = "viewport";
+    document.documentElement.style.setProperty("--webslides-fit-scale", String(scale));
+    document.documentElement.style.setProperty("--webslides-fit-left", left + "px");
+    document.documentElement.style.setProperty("--webslides-fit-top", top + "px");
+  }
+  window.addEventListener("resize", updateFit);
+  updateFit();
+})();
 </script>`;
 
   if (html.includes("</head>")) {
@@ -147,9 +235,79 @@ function sendJson(response: http.ServerResponse, value: unknown): void {
   response.end(`${JSON.stringify(value, null, 2)}\n`);
 }
 
+async function reviewDeckPayload(deck: DeckManifest, rootDir: string | undefined, baseUrl: string) {
+  const slideStatuses = await Promise.all(deck.slides.map((slide) => getSlideStatus(deck.id, slide.id, rootDir)));
+  return {
+    deck,
+    baseUrl,
+    slides: deck.slides.map((slide, index) => ({
+      ...slide,
+      index: index + 1,
+      routeUrl: `${baseUrl}${slide.route}`,
+      status: slideStatuses[index],
+    })),
+  };
+}
+
+function baseUrlFromRequest(request: http.IncomingMessage): string {
+  const host = request.headers.host ?? "127.0.0.1";
+  return `http://${host}`;
+}
+
+function parseInspectCategories(value: string | null): InspectCategory[] {
+  if (!value) {
+    return ["screenshot", "bounds", "alignment", "overflow"];
+  }
+  return value
+    .split(",")
+    .map((category) => category.trim())
+    .filter(Boolean) as InspectCategory[];
+}
+
+async function serveReviewAsset(assetPath: string, response: http.ServerResponse): Promise<boolean> {
+  const normalized = path.normalize(assetPath || "index.html");
+  if (normalized.startsWith("..")) {
+    response.writeHead(403);
+    response.end("Forbidden");
+    return true;
+  }
+
+  for (const dir of reviewDistCandidates()) {
+    const filePath = path.join(dir, normalized);
+    if (!(await exists(filePath))) {
+      continue;
+    }
+    response.writeHead(200, { "content-type": mimeType(filePath) });
+    createReadStream(filePath).pipe(response);
+    return true;
+  }
+
+  return false;
+}
+
+function reviewDistCandidates(): string[] {
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+  return [
+    path.join(process.cwd(), "dist"),
+    path.resolve(moduleDir, "../../dist"),
+    path.resolve(moduleDir, ".."),
+  ];
+}
+
+async function exists(candidate: string): Promise<boolean> {
+  try {
+    await access(candidate);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function mimeType(filePath: string): string {
   const ext = path.extname(filePath).toLowerCase();
   switch (ext) {
+    case ".html":
+      return "text/html; charset=utf-8";
     case ".css":
       return "text/css; charset=utf-8";
     case ".js":

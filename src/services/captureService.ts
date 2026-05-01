@@ -31,7 +31,12 @@ export async function captureScreenshot(options: {
     const outputDir = path.join(artifactsDir(server.deck.id, options.rootDir), "screenshots");
     await mkdir(outputDir, { recursive: true });
     const screenshotPath = path.join(outputDir, `${slide.id}.png`);
-    const page = await newSlidePage(browser, server.deck.dimensions.width, server.deck.dimensions.height);
+    const page = await newSlidePage(
+      browser,
+      server.deck.dimensions.width,
+      server.deck.dimensions.height,
+      server.deck.export.deviceScaleFactor,
+    );
     await loadSlide(page, `${server.baseUrl}${slide.route}`);
     await page.screenshot({ path: screenshotPath, fullPage: false, omitBackground: server.deck.export.transparentBackground });
 
@@ -68,7 +73,12 @@ export async function inspectSlide(options: {
       throw new Error(`Slide '${options.slideId}' not found.`);
     }
 
-    const page = await newSlidePage(browser, server.deck.dimensions.width, server.deck.dimensions.height);
+    const page = await newSlidePage(
+      browser,
+      server.deck.dimensions.width,
+      server.deck.dimensions.height,
+      server.deck.export.deviceScaleFactor,
+    );
     await loadSlide(page, `${server.baseUrl}${slide.route}`);
 
     const result: InspectResult = {
@@ -78,7 +88,14 @@ export async function inspectSlide(options: {
     };
 
     if (categories.has("screenshot") || categories.has("thumbnail")) {
-      const capture = await capturePageArtifacts(page, server.deck.id, slide.id, options.rootDir, categories.has("thumbnail"));
+      const capture = await capturePageArtifacts(
+        page,
+        server.deck.id,
+        slide.id,
+        options.rootDir,
+        categories.has("thumbnail"),
+        server.deck.export.transparentBackground,
+      );
       result.screenshotPath = capture.screenshotPath;
       result.thumbnailPath = capture.thumbnailPath;
     }
@@ -193,10 +210,10 @@ export async function exportSlideVideos(options: {
   }
 }
 
-async function newSlidePage(browser: Browser, width: number, height: number): Promise<Page> {
+async function newSlidePage(browser: Browser, width: number, height: number, deviceScaleFactor: number): Promise<Page> {
   const context = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor,
   });
   return context.newPage();
 }
@@ -230,11 +247,12 @@ async function capturePageArtifacts(
   slideId: string,
   rootDir: string | undefined,
   thumbnail: boolean,
+  omitBackground: boolean,
 ): Promise<CaptureResult> {
   const outputDir = path.join(artifactsDir(deckId, rootDir), "screenshots");
   await mkdir(outputDir, { recursive: true });
   const screenshotPath = path.join(outputDir, `${slideId}.png`);
-  await page.screenshot({ path: screenshotPath, fullPage: false });
+  await page.screenshot({ path: screenshotPath, fullPage: false, omitBackground });
 
   let thumbnailPath: string | undefined;
   if (thumbnail) {

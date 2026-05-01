@@ -6,8 +6,10 @@ import {
   exportSlideVideos,
   inspectSlide,
 } from "../services/captureService";
+import { errorEnvelope, successEnvelope } from "../services/contracts";
 import { createDeck, createSlide, listDecks, listSlides, readDeckManifest } from "../services/deckService";
 import { routeForSlide, startRuntimeServer } from "../services/runtimeServer";
+import { getSlideFiles, getSlideStatus, validateDeck, verifyExportArtifacts } from "../services/workflowService";
 import type { InspectCategory } from "../types";
 
 const program = new Command();
@@ -77,6 +79,32 @@ program
   .argument("<deckId>")
   .action(async (deckId) => {
     await run(async () => listSlides(deckId, rootDir()));
+  });
+
+program
+  .command("slide:files")
+  .description("Show editable files for a slide")
+  .argument("<deckId>")
+  .argument("<slideId>")
+  .action(async (deckId, slideId) => {
+    await run(async () => getSlideFiles(deckId, slideId, rootDir()));
+  });
+
+program
+  .command("slide:status")
+  .description("Show agent workflow status for a slide")
+  .argument("<deckId>")
+  .argument("<slideId>")
+  .action(async (deckId, slideId) => {
+    await run(async () => getSlideStatus(deckId, slideId, rootDir()));
+  });
+
+program
+  .command("deck:validate")
+  .description("Validate a deck for agent production readiness")
+  .argument("<deckId>")
+  .action(async (deckId) => {
+    await run(async () => validateDeck(deckId, rootDir()));
   });
 
 program
@@ -177,6 +205,15 @@ program
     );
   });
 
+program
+  .command("export:verify")
+  .description("Verify expected export artifacts exist")
+  .argument("<deckId>")
+  .option("--kind <kind>", "artifact kind: images or videos", "images")
+  .action(async (deckId, options) => {
+    await run(async () => verifyExportArtifacts(deckId, parseExportKind(options.kind), rootDir()));
+  });
+
 program.parseAsync(process.argv).catch((error: unknown) => {
   printError(error);
   process.exitCode = 1;
@@ -193,7 +230,7 @@ async function run<T>(handler: () => Promise<T>): Promise<void> {
 
 function output(value: unknown): void {
   if (program.opts().json) {
-    console.log(JSON.stringify(value, null, 2));
+    console.log(JSON.stringify(successEnvelope(value), null, 2));
     return;
   }
   console.log(formatHuman(value));
@@ -207,11 +244,11 @@ function formatHuman(value: unknown): string {
 }
 
 function printError(error: unknown): void {
-  const message = error instanceof Error ? error.message : String(error);
   if (program.opts().json) {
-    console.error(JSON.stringify({ error: message }, null, 2));
+    console.error(JSON.stringify(errorEnvelope(error), null, 2));
     return;
   }
+  const message = error instanceof Error ? error.message : String(error);
   console.error(`Error: ${message}`);
 }
 
@@ -250,4 +287,11 @@ function parseCategories(value: string): InspectCategory[] {
   }
 
   return categories as InspectCategory[];
+}
+
+function parseExportKind(value: string): "images" | "videos" {
+  if (value === "images" || value === "videos") {
+    return value;
+  }
+  throw new Error(`Unknown export artifact kind '${value}'.`);
 }
