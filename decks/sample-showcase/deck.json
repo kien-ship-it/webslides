@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-showcase",
+  "title": "Sample Showcase",
+  "dimensions": {
+    "width": 1920,
+    "height": 1080
+  },
+  "slides": [
+    {
+      "id": "agent-first-canvas",
+      "title": "Agent-first Canvas",
+      "route": "/slides/agent-first-canvas/",
+      "folder": "slides/agent-first-canvas",
+      "createdAt": "2026-05-01T00:00:00.000Z",
+      "updatedAt": "2026-05-01T00:00:00.000Z"
+    },
+    {
+      "id": "vector-chart-3d",
+      "title": "Vector, Chart, Canvas",
+      "route": "/slides/vector-chart-3d/",
+      "folder": "slides/vector-chart-3d",
+      "hasVideo": true,
+      "createdAt": "2026-05-01T00:00:00.000Z",
+      "updatedAt": "2026-05-01T00:00:00.000Z"
+    }
+  ],
+  "export": {
+    "imageFormat": "png",
+    "deviceScaleFactor": 1,
+    "transparentBackground": false,
+    "videoDurationMs": 3000
+  },
+  "createdAt": "2026-05-01T00:00:00.000Z",
+  "updatedAt": "2026-05-01T00:00:00.000Z"
+}

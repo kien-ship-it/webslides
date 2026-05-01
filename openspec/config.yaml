@@ -8,6 +8,30 @@ schema: spec-driven
 #     Tech stack: TypeScript, React, Node.js
 #     We use conventional commits
 #     Domain: e-commerce platform
+context: |
+  This project is an AI-first HTML slide maker. Every slide is a fixed-dimension
+  web page rendered and exported through browser technology.
+
+  Non-negotiable workflow:
+  - No feature, phase, or behavior change may be implemented unless it is covered
+    by an OpenSpec change, a new spec, or an explicit update to an existing spec.
+  - Before moving to another feature or phase, update any affected previous specs.
+  - Verify implementation against the active OpenSpec artifacts before completion.
+
+  Stack defaults:
+  - TypeScript for app, services, tests, and CLI.
+  - Vite/React for the human review UI.
+  - Node CLI for the agent-first control surface.
+  - Playwright for screenshot capture, selective inspection, image export, and
+    separate video export.
+  - File-based deck storage under decks/<deck-id>/deck.json with managed slide
+    folders containing freeform HTML/web technology.
+
+  Design rules:
+  - All human-facing UI work must follow DESIGN.md before implementation.
+  - Prefer the documented Cohere-inspired system: white editorial surfaces, deep
+    green/navy product bands, thin rules, rounded media cards, pill actions, and
+    restrained typography.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
@@ -18,3 +42,15 @@ schema: spec-driven
 #       - Always include a "Non-goals" section
 #     tasks:
 #       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Always include affected capabilities and non-goals.
+    - State whether UI work must reference DESIGN.md.
+  design:
+    - Document how the change preserves CLI-first agent operation.
+    - Document how the change preserves future MCP compatibility when relevant.
+  specs:
+    - Use SHALL/MUST language and four-hash scenarios.
+    - Include selective inspection and export behavior when the change touches slide rendering.
+  tasks:
+    - Include verification against the relevant specs.

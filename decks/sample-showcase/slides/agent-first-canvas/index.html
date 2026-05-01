@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080, initial-scale=1" />
+    <title>Agent-first Canvas</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="slide" data-slide-layer="root">
+      <section class="copy" data-slide-layer="copy">
+        <p class="eyebrow" data-align-key="eyebrow">CLI control surface</p>
+        <h1 data-slide-layer="title" data-align-key="title-left">HTML-native slides with agent-grade alignment</h1>
+        <p class="lede" data-slide-layer="body">
+          Each slide is a bounded web page. Playwright gives the agent screenshots,
+          dimensions, distances, styles, and export artifacts on demand.
+        </p>
+      </section>
+      <aside class="console" data-slide-layer="agent-console" data-align-key="panel-right">
+        <span>webslides inspect</span>
+        <code>{ "include": ["screenshot", "bounds", "alignment"] }</code>
+        <div class="status-grid">
+          <b>Screenshot</b>
+          <b>Bounds</b>
+          <b>PNG export</b>
+        </div>
+      </aside>
+    </main>
+    <script src="./slide.js"></script>
+  </body>
+</html>

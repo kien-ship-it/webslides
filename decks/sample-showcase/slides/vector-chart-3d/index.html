@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080, initial-scale=1" />
+    <title>Vector, Chart, Canvas</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="slide" data-slide-layer="root">
+      <section data-slide-layer="title-block">
+        <p class="eyebrow" data-align-key="eyebrow">Anything a website has</p>
+        <h1 data-slide-layer="title" data-align-key="title-left">SVG vectors, chart layouts, video, and canvas-ready surfaces</h1>
+      </section>
+      <section class="artifact-grid">
+        <svg class="vector-card" data-slide-layer="svg-vector" viewBox="0 0 420 260" role="img" aria-label="Vector network">
+          <path d="M70 198 C120 70, 280 70, 350 190" fill="none" stroke="#ff7759" stroke-width="10" />
+          <circle cx="70" cy="198" r="26" fill="#003c33" />
+          <circle cx="210" cy="86" r="26" fill="#1863dc" />
+          <circle cx="350" cy="190" r="26" fill="#071829" />
+        </svg>
+        <div class="chart-card" data-slide-layer="chart" data-align-key="chart-card">
+          <span style="height: 38%"></span>
+          <span style="height: 72%"></span>
+          <span style="height: 52%"></span>
+          <span style="height: 88%"></span>
+          <span style="height: 64%"></span>
+        </div>
+        <canvas id="orb" width="420" height="260" data-slide-layer="canvas-3d"></canvas>
+        <video class="video-card" data-slide-layer="video" muted loop playsinline poster=""></video>
+      </section>
+    </main>
+    <script src="./slide.js"></script>
+  </body>
+</html>
